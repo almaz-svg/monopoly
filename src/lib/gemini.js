@@ -1,7 +1,12 @@
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
-const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`;
+// Очищаем ключ от невидимых символов и кодируем для URL
+const GEMINI_API_KEY = (import.meta.env.VITE_GEMINI_API_KEY || '').replace(/[^\x20-\x7E]/g, '').trim();
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
 
 export async function scoreSubmission(features, peerScore, activeEventText) {
+  if (!GEMINI_API_KEY) {
+    return { score: 5.0, reason: 'Gemini API ключ не настроен' };
+  }
+
   const prompt = `You are a strict hackathon judge evaluating a team's project progress.
 
 The team claims to have built these features this round:
